@@ -1,24 +1,35 @@
-# TP53 Mutation Analysis with Biopython
+# TP53 R273H Mutation Analysis with Biopython
 
-Welcome to my bioinformatics project! In this project, I used Python to analyze biological sequence data from the NCBI database.
+A Python-based bioinformatics pipeline that retrieves the human **TP53** tumor suppressor gene (`NM_000546.6`) from NCBI in GenBank format, extracts the true Coding Sequence (CDS), translates it into the full 393-amino-acid wild-type protein, and simulates the **R273H** cancer hotspot mutation in the DNA-binding domain.
 
-## 🛠️ Tools and Libraries
-* **Language:** Python
-* **Library:** Biopython
-* **Database:** NCBI (National Center for Biotechnology Information)
+## Why This Project?
+Many introductory sequence scripts translate raw mRNA FASTA files from index `0`, accidentally translating the non-coding 5' UTR and hitting premature stop codons. This project demonstrates proper biological data handling by parsing **GenBank annotations** to isolate the exact CDS before performing translation, mutation modeling, and pairwise sequence alignment.
+
+## Tech Stack
+* **Language:** Python 3
+* **Library:** Biopython (`Bio.Entrez`, `Bio.SeqIO`, `Bio.SeqUtils`, `Bio.Align`)
+* **Database:** NCBI Nucleotide (RefSeq)
 * **Environment:** Google Colab
 
-## 🧬 Project Overview
-The TP53 gene is a very important tumor suppressor gene, and its mutations are seen in many types of cancer. In this project, my goal was to extract and analyze its genetic data.
+## Workflow
+1. **Data Retrieval:** Fetches Homo sapiens *TP53* transcript variant 1 (`NM_000546.6`) directly from NCBI Entrez in GenBank (`.gb`) format.
+2. **CDS Extraction & QC:** Parses GenBank feature annotations to isolate the 1,182 bp Coding Sequence (excluding 5' and 3' UTRs) and calculates GC content (`gc_fraction`).
+3. **Transcription & Translation:** Converts the CDS into mRNA and translates it into the full-length 393 aa wild-type TP53 protein.
+4. **Mutation Simulation & Alignment:** Verifies Arginine (`R`) at biological position 273, introduces the **R273H** (`R → H`) substitution, and runs a global pairwise alignment (`Bio.Align.PairwiseAligner`) with a focused local view around the mutation site.
 
-**What I Did:**
-* Fetched nucleotide sequences of the TP53 gene directly from the NCBI database in **FASTA** format.
-* Used **Biopython** to read, parse, and process these sequence files easily.
-* Performed sequence analysis to understand data structures and basic mutation patterns.
-* Wrote clean and understandable Python code to automate the data extraction process.
+## Sample Output
+```text
+Accession ID : NM_000546.6
+Description  : Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA
+Full mRNA Len: 2512 bp
+CDS Length   : 1182 bp
+CDS GC%      : 56.85%
 
-## 💡 Why This Matters
-This project helped me improve my data processing skills. It shows that I can handle biological data formats, use databases, and write Python scripts to solve real bioengineering problems.
+WT Protein Length      : 393 amino acids
+Applied Mutation       : R273H (DNA-binding domain)
+Global Alignment Score : 392.0 / 393
 
-## Acknowledgments
-This project was developed as part of my self-directed learning journey in SQL and data management for biopharmaceutical applications. I utilized AI tools as a pair-programmer to accelerate my learning process, debug queries efficiently, and structure my technical documentation according to industry standards.
+--- Local View Around Mutation Site (Residues 258-288) ---
+WT    : EDSSGNLLGRNSFEVRVCACPGRDRRTEEEN
+Match : |||||||||||||||*|||||||||||||||
+R273H : EDSSGNLLGRNSFEVHVCACPGRDRRTEEEN
